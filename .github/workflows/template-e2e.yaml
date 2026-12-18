@@ -31,12 +31,12 @@ jobs:
           persist-credentials: false
 
       - name: Setup mise
-        uses: jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a # v5.2.10
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           install_args: uv
 
       - name: Lint scripts
-        run: uv run --quiet --locked ruff check ./template/scripts
+        run: uv run --quiet --locked ruff check ./template/scripts ./template/addons
 
       - name: Run validator tests
         run: uv run --quiet --locked pytest ./template/scripts/test_validate.py
@@ -78,7 +78,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup mise
-        uses: jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a # v5.2.10
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
 
       - name: Run init task
         run: mise run init
@@ -96,6 +96,14 @@ jobs:
 
       - name: Run configure task
         run: mise run configure
+
+      # sops encrypts with a new data key every time, so configure has to
+      # keep the encrypted files whose content did not change.
+      - name: Assert a second configure keeps the encrypted secrets
+        run: |
+          find bootstrap kubernetes talos -type f -name '*.sops.*' -exec sha256sum {} + > "$RUNNER_TEMP/secrets.sha256"
+          mise run configure
+          sha256sum --check --quiet "$RUNNER_TEMP/secrets.sha256"
 
       # tasks validate only sees the current project and the root, so it runs
       # once per monorepo project.

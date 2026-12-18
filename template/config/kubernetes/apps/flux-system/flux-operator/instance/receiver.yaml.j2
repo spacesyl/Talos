@@ -1,0 +1,26 @@
+#% if repository.webhook_provider != 'none' %#
+---
+apiVersion: notification.toolkit.fluxcd.io/v1
+kind: Receiver
+metadata:
+  name: flux-webhook
+spec:
+  type: #{ repository.webhook_provider }#
+#| Event names differ per provider; generic-hmac does not filter on events. #|
+#% if repository.webhook_provider == 'github' %#
+  events: ["ping", "push"]
+#% elif repository.webhook_provider == 'gitlab' %#
+  events: ["Push Hook", "Tag Push Hook"]
+#% endif %#
+  secretRef:
+    name: flux-webhook-token
+  resources:
+    - apiVersion: source.toolkit.fluxcd.io/v1
+      kind: GitRepository
+      name: flux-system
+      namespace: flux-system
+    - apiVersion: kustomize.toolkit.fluxcd.io/v1
+      kind: Kustomization
+      name: flux-system
+      namespace: flux-system
+#% endif %#
