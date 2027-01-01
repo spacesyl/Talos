@@ -5,7 +5,7 @@
 /cloudflare-tunnel.json
 /flux-webhook-token.txt
 # Template config files
-/cluster.toml
+/cluster.toml*
 # Kubernetes
 kubeconfig
 kubeconfig.*

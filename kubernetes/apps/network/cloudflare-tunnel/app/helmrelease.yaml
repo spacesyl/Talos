@@ -4,9 +4,12 @@ kind: HelmRelease
 metadata:
   name: cloudflare-tunnel
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: cloudflare-tunnel
+    spec:
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
+      ref:
+        tag: 5.4.0
   interval: 1h
   values:
     controllers:
@@ -18,7 +21,7 @@ spec:
           app:
             image:
               repository: docker.io/cloudflare/cloudflared
-              tag: 2026.11.2
+              tag: 2026.12.0
             env:
               NO_AUTOUPDATE: true
               TUNNEL_METRICS: 0.0.0.0:8080
