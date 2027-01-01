@@ -5,3 +5,5 @@ nameservers:
   - address: 1.0.0.1
 searchDomains:
   disableDefault: true
+hostDNS:
+  logLevel: info # The default, debug, logs every DNS query
