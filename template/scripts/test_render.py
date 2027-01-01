@@ -41,13 +41,13 @@ def machine_config(node: dict, kind: str) -> list[dict]:
     return documents(f"talos/rendered/{node['name']}.yaml", kind)
 
 
-# Controllers announce kubernetes.api.addr as a Layer 2 VIP unless
+# Controllers announce kubernetes.api.address as a Layer 2 VIP unless
 # kubernetes.api.vip = false.
 def test_api_vip_announced_by_controllers_only():
     api = config()["kubernetes"]["api"]
     for node in config()["nodes"]:
         vips = [doc["name"] for doc in machine_config(node, "Layer2VIPConfig")]
-        assert vips == ([api["addr"]] if api["vip"] and node["controller"] else []), node["name"]
+        assert vips == ([api["address"]] if api["vip"] and node["controller"] else []), node["name"]
 
 
 # Talos points the kubelet at the 10th Service IP unless clusterDNS is set,
@@ -118,6 +118,18 @@ def test_wildcard_certificate_issuer():
     assert "internal-ca" in rendered
     assert certificate["spec"]["issuerRef"]["name"] == (custom or addon or "internal-ca")
     assert addon is None or addon in rendered
+
+
+# Renovate bumps these with topf.yaml in one PR. An apply writes topf.yaml's
+# kubernetesVersion into the machine configs and tuppr moves nodes to its own
+# versions, so a mismatch rolls the cluster back and forth.
+def test_tuppr_versions_match_topf():
+    topf = yaml.safe_load((REPO_ROOT / "talos/topf.yaml").read_text())
+    upgrades = "kubernetes/apps/tuppr-system/tuppr/upgrades"
+    (talos,) = documents(f"{upgrades}/talosupgrade.yaml", "TalosUpgrade")
+    (kubernetes,) = documents(f"{upgrades}/kubernetesupgrade.yaml", "KubernetesUpgrade")
+    assert talos["spec"]["talos"]["version"] == topf["talosVersion"]
+    assert kubernetes["spec"]["kubernetes"]["version"] == topf["kubernetesVersion"]
 
 
 def is_rendered(namespace: str, app: str) -> bool:

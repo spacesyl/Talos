@@ -9,7 +9,7 @@ spec:
     spec:
       url: oci://ghcr.io/coredns/charts/coredns
       ref:
-        tag: 1.50.8
+        tag: 1.50.10
   interval: 1h
   values:
     fullnameOverride: coredns
@@ -18,7 +18,7 @@ spec:
     k8sAppLabelOverride: kube-dns
     service:
       name: kube-dns
-      clusterIP: "#{ kubernetes.coredns_addr }#"
+      clusterIP: "#{ kubernetes.coredns_address }#"
     replicaCount: #{ 2 if controller_count > 1 else 1 }#
     priorityClassName: system-cluster-critical
     servers:

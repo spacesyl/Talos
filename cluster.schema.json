@@ -24,6 +24,12 @@
             "tunnel": false
           }
         },
+        "descheduler": {
+          "$ref": "#/$defs/Addon",
+          "default": {
+            "enabled": false
+          }
+        },
         "k8s-gateway": {
           "$ref": "#/$defs/K8sGateway",
           "default": {
@@ -60,9 +66,9 @@
     "Api": {
       "additionalProperties": false,
       "properties": {
-        "addr": {
+        "address": {
           "format": "ipv4",
-          "title": "Addr",
+          "title": "Address",
           "type": "string"
         },
         "vip": {
@@ -86,7 +92,7 @@
           "title": "Tls Sans"
         }
       },
-      "required": ["addr"],
+      "required": ["address"],
       "title": "Api",
       "type": "object"
     },
@@ -106,7 +112,7 @@
     "Bgp": {
       "additionalProperties": false,
       "properties": {
-        "router_addr": {
+        "router_address": {
           "anyOf": [
             {
               "format": "ipv4",
@@ -121,7 +127,7 @@
             }
           ],
           "default": null,
-          "title": "Router Addr"
+          "title": "Router Address"
         },
         "router_asn": {
           "anyOf": [
@@ -186,10 +192,10 @@
     "Cilium": {
       "additionalProperties": false,
       "properties": {
-        "loadbalancer_mode": {
+        "load_balancer_mode": {
           "default": "dsr",
           "enum": ["dsr", "snat"],
-          "title": "Loadbalancer Mode",
+          "title": "Load Balancer Mode",
           "type": "string"
         },
         "announce": {
@@ -208,7 +214,7 @@
         "bgp": {
           "$ref": "#/$defs/Bgp",
           "default": {
-            "router_addr": null,
+            "router_address": null,
             "router_asn": null,
             "node_asn": null
           }
@@ -350,11 +356,11 @@
           "$ref": "#/$defs/Cidr",
           "default": "10.42.0.0/16"
         },
-        "svc_cidr": {
+        "service_cidr": {
           "$ref": "#/$defs/Cidr",
           "default": "10.43.0.0/16"
         },
-        "coredns_addr": {
+        "coredns_address": {
           "anyOf": [
             {
               "format": "ipv4",
@@ -365,7 +371,7 @@
               "type": "string"
             }
           ],
-          "title": "Coredns Addr"
+          "title": "Coredns Address"
         },
         "api": {
           "$ref": "#/$defs/Api"
@@ -438,7 +444,7 @@
       "additionalProperties": false,
       "properties": {
         "name": {
-          "pattern": "^[a-z0-9][a-z0-9\\-]{0,61}[a-z0-9]$|^[a-z0-9]$",
+          "pattern": "^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$",
           "title": "Name",
           "type": "string"
         },
@@ -456,9 +462,9 @@
           "title": "Disk",
           "type": "string"
         },
-        "mac_addr": {
+        "mac_address": {
           "pattern": "^\\s*([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}\\s*$",
-          "title": "Mac Addr",
+          "title": "Mac Address",
           "type": "string"
         },
         "schematic_id": {
@@ -503,7 +509,7 @@
           "type": "array"
         }
       },
-      "required": ["name", "address", "controller", "disk", "mac_addr"],
+      "required": ["name", "address", "controller", "disk", "mac_address"],
       "title": "Node",
       "type": "object"
     },
@@ -688,11 +694,11 @@
     "cilium": {
       "$ref": "#/$defs/Cilium",
       "default": {
-        "loadbalancer_mode": "dsr",
+        "load_balancer_mode": "dsr",
         "announce": null,
         "bgp": {
           "node_asn": null,
-          "router_addr": null,
+          "router_address": null,
           "router_asn": null
         }
       }
@@ -710,6 +716,9 @@
           "enabled": false,
           "token": "",
           "tunnel": false
+        },
+        "descheduler": {
+          "enabled": false
         },
         "k8s-gateway": {
           "enabled": false,
